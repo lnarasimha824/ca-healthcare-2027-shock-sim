@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0.0",
+  "audited_date": "2026-12-28",
+  "jurisdiction": "California",
+  "units": "Fields ending in _pct are percentage points (6.5 means 6.5%). Money is USD. Dates are ISO 8601.",
+  "disclaimer": "Planning model, not legal or financial advice. Preset financials are illustrative, not real facilities.",
+  "statewide_minimum_wage": {
+    "rate_2026": 16.90,
+    "rate_2027": 17.40,
+    "effective_date": "2027-01-01",
+    "exempt_multiplier": 2.0,
+    "annual_hours": 2080,
+    "exempt_annual_2026": 70304,
+    "exempt_annual_2027": 72384,
+    "source_url": "https://www.dir.ca.gov/dlse/faq_minimumwage.htm",
+    "release_url": "https://www.dir.ca.gov/DIRNews/2026/2026-66.html"
+  },
+  "sb525_healthcare_tiers": {
+    "exempt_multiplier": 1.5,
+    "exempt_rule": "max(1.5 * applicable_sb525_rate * 2080, 2.0 * statewide_min_wage * 2080)",
+    "source_url": "https://www.dir.ca.gov/dlse/Health-Care-Worker-Minimum-Wage-FAQ.htm",
+    "clinic_waiver_rules": {
+      "max_days_cash_on_hand": 45,
+      "days_cash_on_hand_comparison": "<",
+      "max_current_ratio": 1.0,
+      "current_ratio_comparison": "<=",
+      "requires_cpa_cashflow_attestation": true,
+      "delay_months_per_waiver": 12,
+      "final_waiver_cutoff": "2032-07-01",
+      "source_url": "https://www.dir.ca.gov/dlse/Health-Care-Worker-Minimum-Wage-Clinic-Waiver-FAQ.htm"
+    },
+    "tiers": {
+      "large_system_or_large_county": {
+        "label": "Large Health System (10,000+ FTEs), Dialysis, or County over 5M Pop",
+        "rate_h1_2027": 25.00,
+        "rate_h2_2027": 25.00,
+        "next_step_date": "2028-01-01",
+        "next_step_note": "CPI inflation adjustment",
+        "waiver_eligible": false
+      },
+      "medium_county_or_other": {
+        "label": "Medium County (250k-5M Pop) or Other Covered Facility",
+        "rate_h1_2027": 23.00,
+        "rate_h2_2027": 23.00,
+        "next_step_date": "2028-07-01",
+        "next_step_rate": 25.00,
+        "waiver_eligible": false
+      },
+      "community_or_fqhc_clinic": {
+        "label": "Community Clinic, FQHC, Rural Health Clinic, or Associated Urgent Care",
+        "rate_h1_2027": 22.00,
+        "rate_h2_2027": 25.00,
+        "h2_effective_date": "2027-07-01",
+        "next_step_date": "2029-01-01",
+        "next_step_note": "CPI inflation adjustment",
+        "waiver_eligible": true,
+        "waived_rate_h2_2027": 22.00
+      },
+      "safety_net_or_small_county": {
+        "label": "Safety-Net Hospital (High Medi-Cal/Medicare), Independent Rural, or County under 250k Pop",
+        "rate_h1_2027": 19.28,
+        "rate_h2_2027": 19.95,
+        "h2_effective_date": "2027-07-01",
+        "next_step_date": "2028-07-01",
+        "next_step_rate": 20.65,
+        "waiver_eligible": false
+      }
+    }
+  },
+  "hr1_medi_cal_rules_2027": {
+    "retroactive_coverage": {
+      "effective_date": "2027-01-01",
+      "prior_months": 3,
+      "new_adult_magi_months": 1,
+      "all_other_groups_months": 2,
+      "authority": "ACWDL 26-07",
+      "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/04/ACWDL-26-07.pdf",
+      "statewide_savings_estimate": {
+        "published": "2026-07-01",
+        "total_funds_fy_2026_27": 34600000,
+        "total_funds_fy_2029_30_ongoing": 75500000,
+        "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/07/DHCS-FY-2026-27-Budget-Act-Highlights.pdf"
+      }
+    },
+    "six_month_renewals": {
+      "statutory_effective_date": "2027-01-01",
+      "first_cohort_renewal_month": "2027-03",
+      "first_six_month_renewal_due": "2027-09",
+      "jan_feb_2027_renewals": "Stay on 12 months; move to six-month renewals at their 2028 renewal",
+      "cure_period_days": 90,
+      "authority": "ACWDL 26-14",
+      "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/09/ACWDL-26-14.pdf",
+      "est_coverage_loss": {
+        "published": "2026-07-01",
+        "by_fy_2026_27": 0,
+        "by_fy_2029_30": 278600,
+        "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/07/DHCS-FY-2026-27-Budget-Act-Highlights.pdf"
+      },
+      "superseded_est_coverage_loss": {
+        "note": "January 2026 DHCS estimate, replaced by the 2026-27 budget. Do not use in the model.",
+        "by_june_2027": 289000,
+        "by_fy_2029_30": 400000,
+        "source_url": "https://chcf.org/resource/medi-cal-h-r-1-era-resources-for-the-field"
+      }
+    },
+    "work_requirements": {
+      "effective_date": "2027-01-01",
+      "transition_disenrollment_floor_date": "2027-07-01",
+      "monthly_hours_threshold": 80,
+      "monthly_income_threshold_usd": 580,
+      "dhcs_est_subject_members": 4800000,
+      "dhcs_est_exempt_members": 2200000,
+      "authority": "ACWDL 26-29 (2026-12-16)",
+      "source_url": "https://www.dhcs.ca.gov/medi-cal/updates/work-rules/",
+      "guidance_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/12/ACWDL-2026-29.pdf",
+      "population_source_url": "https://www.chcf.org/resource/2026/06/05/hr1-work-requirement-affect-californians-medi-cal-policy-at-a-glance/",
+      "est_coverage_loss": {
+        "published": "2026-07-01",
+        "note": "Predates the hold on work-rule denials through 2027-06-30",
+        "by_fy_2026_27": 43000,
+        "by_fy_2029_30": 1100000,
+        "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/07/DHCS-FY-2026-27-Budget-Act-Highlights.pdf"
+      }
+    },
+    "qualified_non_citizen_bridge": {
+      "federal_narrowing_date": "2026-10-01",
+      "ca_state_bridge_expiration": "2027-06-30",
+      "source_url": "https://www.dhcs.ca.gov/tracking-federal-impact-medi-cal-eligibility/"
+    },
+    "state_overall_disenrollment_estimate": {
+      "published": "2026-07-01",
+      "by_fy_2026_27": 44000,
+      "by_fy_2029_30": 1300000,
+      "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2026/07/DHCS-FY-2026-27-Budget-Act-Highlights.pdf"
+    },
+    "lao_overall_disenrollment_estimate": {
+      "published": "2025-10-24",
+      "estimated_exits": 1200000,
+      "source_url": "https://lao.ca.gov/Publications/Report/5083",
+      "later_lao_estimate": {
+        "published": "2025-11-19",
+        "by_fy_2029_30": 1600000,
+        "source_url": "https://lao.ca.gov/Publications/Report/5092"
+      }
+    }
+  },
+  "model_defaults": {
+    "note": "Modeling choices, not statutory values. Illustrative and user-adjustable.",
+    "compression_band_usd": 4.00,
+    "self_pay_recovery_rate_pct": 12,
+    "work_rule_gross_churn_pct": 12.0,
+    "six_month_renewal_gross_churn_pct": 8.0,
+    "six_month_renewal_2027_month_fraction": { "numerator": 4, "denominator": 12 },
+    "ex_parte_and_cure_recovery_pct": 45.0,
+    "uninsured_utilization_leakage_pct": 75.0,
+    "self_pay_collection_rate_pct": 12.0,
+    "work_rules_transition_delay": true,
+    "adjustable_ranges": {
+      "work_rule_gross_churn_pct": { "min": 0, "max": 35 },
+      "six_month_renewal_gross_churn_pct": { "min": 0, "max": 25 },
+      "ex_parte_and_cure_recovery_pct": { "min": 0, "max": 85 }
+    }
+  },
+  "default_presets": {
+    "medium_county_hospital": {
+      "name": "Medium-County Safety-Net Hospital (250k-5M Pop)",
+      "sb525_tier": "medium_county_or_other",
+      "annual_operating_revenue_usd": 285000000,
+      "baseline_operating_margin_pct": 1.2,
+      "days_cash_on_hand": 52,
+      "current_ratio": 1.15,
+      "medi_cal_revenue_share_pct": 48,
+      "magi_new_adult_share_of_medi_cal_pct": 34,
+      "retroactive_medi_cal_revenue_share_pct": 2.5,
+      "retroactive_share_note": "Illustrative provider-level assumption (user-adjustable); not a DHCS statutory constant",
+      "employer_payroll_burden_multiplier": 1.24,
+      "compression_pass_through_pct": 35,
+      "fte_bands": [
+        { "band": "Support / EVS / Dietary", "fte_count": 210, "current_hourly": 23.00 },
+        { "band": "CNA / Patient Access / Billing", "fte_count": 280, "current_hourly": 24.50 },
+        { "band": "MA / Tech / Phlebotomy", "fte_count": 190, "current_hourly": 27.50 }
+      ],
+      "exempt_supervisors_at_risk": [
+        { "role": "Shift Leads / Clinic Coordinators", "headcount": 26, "current_annual_salary": 71800, "projected_weekly_ot_hours": 4 }
+      ]
+    },
+    "ca_fqhc_clinic": {
+      "name": "California FQHC / Community Health Center",
+      "sb525_tier": "community_or_fqhc_clinic",
+      "annual_operating_revenue_usd": 62000000,
+      "baseline_operating_margin_pct": 1.8,
+      "days_cash_on_hand": 38,
+      "current_ratio": 0.96,
+      "medi_cal_revenue_share_pct": 64,
+      "magi_new_adult_share_of_medi_cal_pct": 41,
+      "retroactive_medi_cal_revenue_share_pct": 1.5,
+      "retroactive_share_note": "Illustrative provider-level assumption (user-adjustable); not a DHCS statutory constant",
+      "employer_payroll_burden_multiplier": 1.22,
+      "compression_pass_through_pct": 40,
+      "fte_bands": [
+        { "band": "Front Desk / Call Center / CHW", "fte_count": 95, "current_hourly": 22.00 },
+        { "band": "Medical Assistants / Dental Assistants", "fte_count": 120, "current_hourly": 23.75 },
+        { "band": "Lead MA / Care Navigators", "fte_count": 48, "current_hourly": 26.50 }
+      ],
+      "exempt_supervisors_at_risk": [
+        { "role": "Site Supervisors / Practice Leads", "headcount": 14, "current_annual_salary": 73500, "projected_weekly_ot_hours": 5 }
+      ]
+    },
+    "rural_safety_net_hospital": {
+      "name": "Rural Independent Safety-Net Hospital (Under 250k Pop)",
+      "sb525_tier": "safety_net_or_small_county",
+      "annual_operating_revenue_usd": 78000000,
+      "baseline_operating_margin_pct": -0.4,
+      "days_cash_on_hand": 29,
+      "current_ratio": 0.92,
+      "medi_cal_revenue_share_pct": 54,
+      "magi_new_adult_share_of_medi_cal_pct": 31,
+      "retroactive_medi_cal_revenue_share_pct": 3.5,
+      "retroactive_share_note": "Illustrative provider-level assumption (user-adjustable); not a DHCS statutory constant",
+      "employer_payroll_burden_multiplier": 1.21,
+      "compression_pass_through_pct": 30,
+      "fte_bands": [
+        { "band": "EVS / Dietary / Registration", "fte_count": 75, "current_hourly": 19.28 },
+        { "band": "CNA / Unit Clerks", "fte_count": 90, "current_hourly": 20.50 },
+        { "band": "ER Techs / Phlebotomy", "fte_count": 45, "current_hourly": 23.00 }
+      ],
+      "exempt_supervisors_at_risk": [
+        { "role": "Dept Coordinators", "headcount": 8, "current_annual_salary": 70800, "projected_weekly_ot_hours": 3 }
+      ]
+    }
+  }
+}
