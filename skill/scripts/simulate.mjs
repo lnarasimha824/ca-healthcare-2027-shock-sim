@@ -503,7 +503,8 @@ function simulateFacilityShock(input, toggles = {}) {
   const breakdown = (half) => {
     const wages = wageCosts(input, floors[half], jumps[half], t.compression_band_usd);
     const labor = wages.direct + wages.compression + exemptByHalf[half];
-    const revenue = erosion[half].retro + erosion[half].uncompensated + erosion[half].foregone;
+    const churn = erosion[half].uncompensated + erosion[half].foregone;
+    const revenue = erosion[half].retro + churn;
     return {
       half,
       sb525_floor_usd: floors[half],
@@ -514,7 +515,8 @@ function simulateFacilityShock(input, toggles = {}) {
       labor_shock_usd: labor,
       retroactive_bad_debt_usd: erosion[half].retro,
       churn_uncompensated_care_usd: erosion[half].uncompensated,
-      churn_foregone_revenue_usd: erosion[half].foregone,
+      churn_foregone_volume_usd: erosion[half].foregone,
+      total_churn_erosion_usd: churn,
       revenue_erosion_usd: revenue,
       ebitda_hit_usd: labor + revenue
     };
@@ -525,6 +527,8 @@ function simulateFacilityShock(input, toggles = {}) {
   const revenueUsd = input.annual_operating_revenue_usd;
   const marginPct = input.baseline_operating_margin_pct;
   const hit = year((h) => h.ebitda_hit_usd);
+  const churnUncompensated = year((h) => h.churn_uncompensated_care_usd);
+  const churnForegone = year((h) => h.churn_foregone_volume_usd);
   const dailyOperatingExpense = revenueUsd * (1 - pct(marginPct)) / DAYS_PER_YEAR;
   return {
     facility_name: input.name,
@@ -537,8 +541,9 @@ function simulateFacilityShock(input, toggles = {}) {
     exempt_headcount_at_risk: sum(exemptCohorts.filter((c) => c.selected_option !== "none").map((c) => c.headcount)),
     total_revenue_erosion_usd: year((h) => h.revenue_erosion_usd),
     retroactive_bad_debt_usd: year((h) => h.retroactive_bad_debt_usd),
-    churn_uncompensated_care_usd: year((h) => h.churn_uncompensated_care_usd),
-    churn_foregone_revenue_usd: year((h) => h.churn_foregone_revenue_usd),
+    churn_uncompensated_care_usd: churnUncompensated,
+    churn_foregone_volume_usd: churnForegone,
+    total_churn_erosion_usd: churnUncompensated + churnForegone,
     combined_ebitda_hit_usd: hit,
     baseline_margin_pct: marginPct,
     post_shock_margin_pct: marginPct - hit / revenueUsd * 100,
@@ -630,6 +635,9 @@ function toMarkdown(r) {
     "| --- | --- |",
     `| Total labor shock | ${usd(r.total_labor_shock_usd)} |`,
     `| Total revenue erosion | ${usd(r.total_revenue_erosion_usd)} |`,
+    `| Churn: uncompensated care (returning uninsured) | ${usd(r.churn_uncompensated_care_usd)} |`,
+    `| Churn: foregone volume (never returns) | ${usd(r.churn_foregone_volume_usd)} |`,
+    `| Total churn erosion | ${usd(r.total_churn_erosion_usd)} |`,
     `| Combined EBITDA hit | ${usd(r.combined_ebitda_hit_usd)} |`,
     `| Operating margin | ${r.baseline_margin_pct.toFixed(2)}% -> ${r.post_shock_margin_pct.toFixed(2)}% (${Math.round(r.margin_shift_bps)} bps) |`,
     `| Days cash on hand burn | ${r.days_cash_on_hand_burn.toFixed(1)} days |`,
@@ -645,8 +653,11 @@ function toMarkdown(r) {
     row("Exempt salary cliff", r.h1.exempt_cost_usd, r.h2.exempt_cost_usd),
     row("Retroactive coverage bad debt", r.h1.retroactive_bad_debt_usd, r.h2.retroactive_bad_debt_usd),
     row("Churn uncompensated care", r.h1.churn_uncompensated_care_usd, r.h2.churn_uncompensated_care_usd),
-    row("Churn foregone revenue", r.h1.churn_foregone_revenue_usd, r.h2.churn_foregone_revenue_usd),
+    row("Churn foregone volume", r.h1.churn_foregone_volume_usd, r.h2.churn_foregone_volume_usd),
+    row("Total churn erosion", r.h1.total_churn_erosion_usd, r.h2.total_churn_erosion_usd),
     row("**EBITDA hit**", r.h1.ebitda_hit_usd, r.h2.ebitda_hit_usd),
+    "",
+    "Total churn erosion is the sum of the two churn lines above it. Foregone volume is a short-run EBITDA impact: the revenue is lost while fixed costs remain.",
     "",
     "## Exempt salary cliff",
     ""

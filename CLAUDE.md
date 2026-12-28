@@ -51,10 +51,10 @@ Split calendar year 2027 into two halves (`H1: Jan-Jun = 0.5 yr`, `H2: Jul-Dec =
    - **Six-month renewal churn:** no incremental disenrollment before September 2027 (ACWDL 26-14). The 2027 impact is 4/12 of a year (Sep-Dec), all in H2 (`six_month_renewal_2027_month_fraction`).
      - Net out overlap so no one is lost twice: `renewal_lost_rev = magi_rev * (1 - work_net * work_annualization) * renewal_net * 4/12`.
    - **Uninsured utilization leakage:** `uninsured_utilization_leakage_pct` (75%) of disenrolled patients still present for acute/ED/clinic care as uncompensated self-pay, collected at `self_pay_collection_rate_pct` (12%).
-   - **Churn erosion counts all lost revenue**, offset only by self-pay collections (91% at defaults), reported in two parts: `churn_uncompensated_care_usd = lost_rev * leakage * (1 - collection)` (66%, care delivered but unpaid) and `churn_foregone_revenue_usd = lost_rev * (1 - leakage)` (25%, volume that never returns, with no offsetting cost saving).
+   - **Churn erosion counts all lost revenue**, offset only by self-pay collections (91% at defaults), reported in two parts that sum to `total_churn_erosion_usd`: `churn_uncompensated_care_usd = lost_rev * leakage * (1 - collection)` (66%, care delivered but unpaid) and `churn_foregone_volume_usd = lost_rev * (1 - leakage)` (25%, volume that never returns; a short-run EBITDA impact because fixed costs stay).
 
 5. **Executive KPIs Output:**
-   - `total_labor_shock_usd`, `exempt_reclass_min_cost_usd`, `total_revenue_erosion_usd`, `churn_uncompensated_care_usd`, `churn_foregone_revenue_usd`, `combined_ebitda_hit_usd`, `baseline_margin_pct`, `post_shock_margin_pct`, `margin_shift_bps`, `days_cash_on_hand_burn`, `waiver_financially_eligible`, and itemized H1 vs H2 breakdown.
+   - `total_labor_shock_usd`, `exempt_reclass_min_cost_usd`, `total_revenue_erosion_usd`, `churn_uncompensated_care_usd`, `churn_foregone_volume_usd`, `total_churn_erosion_usd`, `combined_ebitda_hit_usd`, `baseline_margin_pct`, `post_shock_margin_pct`, `margin_shift_bps`, `days_cash_on_hand_burn`, `waiver_financially_eligible`, and itemized H1 vs H2 breakdown.
    - `days_cash_on_hand_burn = combined_ebitda_hit_usd / daily_operating_expense`, where `daily_operating_expense = annual_operating_revenue_usd * (1 - baseline_margin_pct / 100) / 365`.
 
 ## State coverage-loss estimates (context, not model inputs)

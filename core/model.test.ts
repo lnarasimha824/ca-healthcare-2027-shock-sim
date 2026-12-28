@@ -97,11 +97,24 @@ describe('formula detail', () => {
     const result = run('ca_fqhc_clinic');
     expect(result.retroactive_bad_debt_usd).toBeCloseTo(retro, 2);
     expect(result.churn_uncompensated_care_usd).toBeCloseTo((work + renewal) * 0.75 * 0.88, 2);
-    expect(result.churn_foregone_revenue_usd).toBeCloseTo((work + renewal) * 0.25, 2);
+    expect(result.churn_foregone_volume_usd).toBeCloseTo((work + renewal) * 0.25, 2);
     // Together: all lost revenue, net of self-pay collections.
     expect(result.total_revenue_erosion_usd).toBeCloseTo(retro + (work + renewal) * 0.91, 2);
     expect(result.h1.churn_uncompensated_care_usd).toBe(0);
-    expect(result.h1.churn_foregone_revenue_usd).toBe(0);
+    expect(result.h1.churn_foregone_volume_usd).toBe(0);
+  });
+
+  it.each(listPresets())('splits churn loss into two buckets totalling 91%% of lost revenue (%s)', (key) => {
+    const result = run(key);
+    expect(result.total_churn_erosion_usd).toBe(result.churn_uncompensated_care_usd + result.churn_foregone_volume_usd);
+    for (const half of [result.h1, result.h2]) {
+      expect(half.total_churn_erosion_usd).toBe(half.churn_uncompensated_care_usd + half.churn_foregone_volume_usd);
+    }
+    // At full collection loss nothing is netted off, so this run's churn equals the lost revenue.
+    const lost = run(key, { self_pay_collection_rate_pct: 0 }).total_churn_erosion_usd;
+    expect(result.total_churn_erosion_usd / lost).toBeCloseTo(0.91, 10);
+    expect(result.churn_uncompensated_care_usd / lost).toBeCloseTo(0.66, 10);
+    expect(result.churn_foregone_volume_usd / lost).toBeCloseTo(0.25, 10);
   });
 
   it('applies the cash test strictly and the current ratio inclusively', () => {

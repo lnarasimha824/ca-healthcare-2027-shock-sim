@@ -60,7 +60,9 @@ export interface HalfYearBreakdown {
   labor_shock_usd: number;
   retroactive_bad_debt_usd: number;
   churn_uncompensated_care_usd: number;
-  churn_foregone_revenue_usd: number;
+  /** Non-returning patients. A short-run EBITDA hit because fixed costs stay. */
+  churn_foregone_volume_usd: number;
+  total_churn_erosion_usd: number;
   revenue_erosion_usd: number;
   ebitda_hit_usd: number;
 }
@@ -91,7 +93,9 @@ export interface SimulationResult {
   total_revenue_erosion_usd: number;
   retroactive_bad_debt_usd: number;
   churn_uncompensated_care_usd: number;
-  churn_foregone_revenue_usd: number;
+  /** Non-returning patients. A short-run EBITDA hit because fixed costs stay. */
+  churn_foregone_volume_usd: number;
+  total_churn_erosion_usd: number;
   combined_ebitda_hit_usd: number;
   baseline_margin_pct: number;
   post_shock_margin_pct: number;
@@ -426,7 +430,8 @@ export function simulateFacilityShock(
   const breakdown = (half: HalfKey): HalfYearBreakdown => {
     const wages = wageCosts(input, floors[half], jumps[half], t.compression_band_usd);
     const labor = wages.direct + wages.compression + exemptByHalf[half];
-    const revenue = erosion[half].retro + erosion[half].uncompensated + erosion[half].foregone;
+    const churn = erosion[half].uncompensated + erosion[half].foregone;
+    const revenue = erosion[half].retro + churn;
     return {
       half,
       sb525_floor_usd: floors[half],
@@ -437,7 +442,8 @@ export function simulateFacilityShock(
       labor_shock_usd: labor,
       retroactive_bad_debt_usd: erosion[half].retro,
       churn_uncompensated_care_usd: erosion[half].uncompensated,
-      churn_foregone_revenue_usd: erosion[half].foregone,
+      churn_foregone_volume_usd: erosion[half].foregone,
+      total_churn_erosion_usd: churn,
       revenue_erosion_usd: revenue,
       ebitda_hit_usd: labor + revenue,
     };
@@ -449,6 +455,8 @@ export function simulateFacilityShock(
   const revenueUsd = input.annual_operating_revenue_usd;
   const marginPct = input.baseline_operating_margin_pct;
   const hit = year((h) => h.ebitda_hit_usd);
+  const churnUncompensated = year((h) => h.churn_uncompensated_care_usd);
+  const churnForegone = year((h) => h.churn_foregone_volume_usd);
   const dailyOperatingExpense = (revenueUsd * (1 - pct(marginPct))) / DAYS_PER_YEAR;
 
   return {
@@ -462,8 +470,9 @@ export function simulateFacilityShock(
     exempt_headcount_at_risk: sum(exemptCohorts.filter((c) => c.selected_option !== 'none').map((c) => c.headcount)),
     total_revenue_erosion_usd: year((h) => h.revenue_erosion_usd),
     retroactive_bad_debt_usd: year((h) => h.retroactive_bad_debt_usd),
-    churn_uncompensated_care_usd: year((h) => h.churn_uncompensated_care_usd),
-    churn_foregone_revenue_usd: year((h) => h.churn_foregone_revenue_usd),
+    churn_uncompensated_care_usd: churnUncompensated,
+    churn_foregone_volume_usd: churnForegone,
+    total_churn_erosion_usd: churnUncompensated + churnForegone,
     combined_ebitda_hit_usd: hit,
     baseline_margin_pct: marginPct,
     post_shock_margin_pct: marginPct - (hit / revenueUsd) * 100,
