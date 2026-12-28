@@ -18,6 +18,7 @@ const FILLS = {
   slate: { fill: 'F1F5F9', text: '0F172A' },
 } as const;
 const INPUT_BLUE = '1D4ED8';
+const MUTED = '64748B';
 const INK = '0F172A';
 const WHITE = 'FFFFFF';
 
@@ -27,6 +28,7 @@ const STATUS: Record<'red' | 'amber' | 'green', string> = { red: 'Critical', amb
 const USD = '$#,##0;-$#,##0';
 const USD_CENTS = '$#,##0.00';
 const PCT = '0.00%';
+const PCT_1 = '0.0%';
 
 const argb = (hex: string) => ({ argb: `FF${hex}` });
 const solid = (hex: string): ExcelJS.Fill => ({ type: 'pattern', pattern: 'solid', fgColor: argb(hex) });
@@ -92,11 +94,13 @@ function writer(sheet: ExcelJS.Worksheet, widths: number[]) {
     },
     section(title: string): void {
       this.gap();
-      this.row(
+      const row = this.row(
         widths.map((_, i) => (i === 0 ? title : null)),
         widths.map(() => ({ bold: true, color: WHITE, fill: INK, size: 12 })),
         [[1, widths.length]],
       );
+      row.height = 22;
+      row.eachCell((cell) => (cell.alignment = { ...cell.alignment, vertical: 'middle' }));
     },
     header(values: string[], merge: [number, number][] = []): void {
       this.row(values, values.map((_, i) => ({ bold: true, fill: 'E2E8F0', align: i === 0 ? 'left' : 'center' })), merge);
@@ -176,8 +180,15 @@ function summarySheet(book: ExcelJS.Workbook, input: FacilityInput, r: Simulatio
       [style, { ...style, numFmt: USD }, { ...style, numFmt: USD }, { ...style, numFmt: USD }],
     );
   }
-  out.row(['SB 525 hourly floor', r.h1.sb525_floor_usd, r.h2.sb525_floor_usd], [{}, { numFmt: USD_CENTS }, { numFmt: USD_CENTS }]);
-  out.row(['Exempt salary floor', r.h1.exempt_floor_usd, r.h2.exempt_floor_usd], [{}, { numFmt: USD }, { numFmt: USD }]);
+  const notApplicable: Style = { color: MUTED, align: 'right' };
+  out.row(
+    ['SB 525 hourly floor', r.h1.sb525_floor_usd, r.h2.sb525_floor_usd, 'n/a'],
+    [{}, { numFmt: USD_CENTS }, { numFmt: USD_CENTS }, notApplicable],
+  );
+  out.row(
+    ['Exempt salary floor', r.h1.exempt_floor_usd, r.h2.exempt_floor_usd, 'n/a'],
+    [{}, { numFmt: USD }, { numFmt: USD }, notApplicable],
+  );
 
   out.section('Exempt salary cliff: raise vs. reclassify (full-year cost)');
   const atRisk = r.exempt_cohorts.filter((c) => c.selected_option !== 'none');
@@ -213,18 +224,29 @@ function summarySheet(book: ExcelJS.Workbook, input: FacilityInput, r: Simulatio
   out.header(['Input', 'Value']);
   const blue = (label: string, value: string | number, numFmt?: string) =>
     out.row([label, value], [{}, { color: INPUT_BLUE, numFmt, align: 'right' }]);
+  // Percentage points become true Excel decimals, so the label needs no "(%)".
+  const percent = (label: string, points: number, numFmt = PCT_1) => blue(label, points / 100, numFmt);
+  const formats: Record<string, string> = {
+    'Days cash on hand': '#,##0',
+    'Current ratio': '0.00',
+    'Payroll burden multiplier': '0.00',
+  };
   for (const [label, value] of inputRows(input)) {
-    blue(label, value, label.includes('(USD)') ? USD : undefined);
+    if (label.endsWith(' (%)') && typeof value === 'number') {
+      percent(label.slice(0, -4), value, label.startsWith('Baseline operating margin') ? PCT : PCT_1);
+    } else {
+      blue(label, value, label.includes('(USD)') ? USD : formats[label]);
+    }
   }
   blue('Clinic waiver applied', yesNo(applied));
   blue('Work-rule transition delay', yesNo(r.toggles.work_rules_transition_delay));
   const t = r.toggles;
-  blue('Work-rule gross churn (%)', t.work_rule_gross_churn_pct);
-  blue('Six-month renewal gross churn (%)', t.six_month_renewal_gross_churn_pct);
-  blue('Ex parte and cure recovery (%)', t.ex_parte_and_cure_recovery_pct);
-  blue('Uninsured utilization leakage (%)', t.uninsured_utilization_leakage_pct);
-  blue('Self-pay collection rate (%)', t.self_pay_collection_rate_pct);
-  blue('Retroactive self-pay recovery (%)', t.self_pay_recovery_rate_pct);
+  percent('Work-rule gross churn', t.work_rule_gross_churn_pct);
+  percent('Six-month renewal gross churn', t.six_month_renewal_gross_churn_pct);
+  percent('Ex parte and cure recovery', t.ex_parte_and_cure_recovery_pct);
+  percent('Uninsured utilization leakage', t.uninsured_utilization_leakage_pct);
+  percent('Self-pay collection rate', t.self_pay_collection_rate_pct);
+  percent('Retroactive self-pay recovery', t.self_pay_recovery_rate_pct);
   blue('Compression band above floor (USD per hour)', t.compression_band_usd, USD_CENTS);
   if (input.fte_bands.length > 0) {
     out.header(['Wage band', 'FTE', 'Current hourly']);
@@ -300,7 +322,7 @@ function legendSheet(book: ExcelJS.Workbook, r: SimulationResult): void {
   swatch('Green: Buffer / Relief', { fill: FILLS.green.fill, color: FILLS.green.text, bold: true },
     `Post-shock margin above ${HEALTHY_MARGIN_PCT}%, no labor shock, or the clinic waiver screen passed / applied.`,
     'Keep monitoring. Confirm any waiver with DIR before budgeting on it.');
-  swatch('Blue text: Editable Input', { color: INPUT_BLUE, bold: true },
+  swatch('Blue text: Scenario Input', { color: INPUT_BLUE, bold: true },
     'A scenario input or assumption, adjustable in the simulator or its rules file, as opposed to a calculated result.',
     'Replace preset figures with your own before relying on results.');
   swatch('Slate fill: Calculated Subtotal', { fill: FILLS.slate.fill, bold: true },

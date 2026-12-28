@@ -13,6 +13,7 @@ Runs a deterministic model of calendar 2027, split into H1 (Jan-Jun) and H2 (Jul
 - **ALWAYS run `node scripts/simulate.mjs`** from this skill's directory and take every reported figure from its JSON. Rounding for display is the only change allowed.
 - For a what-if, rerun the script and show the two results side by side. Do not subtract or add figures the script did not return.
 - If the script cannot run or exits with an error, say so and report no figures.
+- Never copy, edit, or hot-patch `scripts/simulate.mjs` to bypass unsupported parameters; report the boundary and run only supported flags/inputs.
 
 ## Steps
 
