@@ -15,6 +15,10 @@
     "source_url": "https://www.dir.ca.gov/dlse/faq_minimumwage.htm",
     "release_url": "https://www.dir.ca.gov/DIRNews/2026/2026-66.html"
   },
+  "overtime": {
+    "premium_multiplier": 1.5,
+    "source_url": "https://www.dir.ca.gov/dlse/faq_overtime.htm"
+  },
   "sb525_healthcare_tiers": {
     "exempt_multiplier": 1.5,
     "exempt_rule": "max(1.5 * applicable_sb525_rate * 2080, 2.0 * statewide_min_wage * 2080)",
