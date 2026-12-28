@@ -27,7 +27,7 @@ Illustrative preset facilities, default assumptions, calendar 2027.
 
 ### A. Live web app
 
-Open the [live demo](https://lnarasimha824.github.io/ca-healthcare-2027-shock-sim/), pick a preset, override the facility figures, then download a CSV or a Markdown CFO brief. The calculation runs in your browser.
+Open the [live demo](https://lnarasimha824.github.io/ca-healthcare-2027-shock-sim/), pick a preset, override the facility figures, then download a 2-tab color-coded Excel workbook, a CSV or a Markdown CFO brief. The calculation runs in your browser.
 
 ### B. Drop-in AI agent skill
 

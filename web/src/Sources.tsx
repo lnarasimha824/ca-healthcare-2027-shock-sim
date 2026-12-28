@@ -1,22 +1,9 @@
 import { useRef } from 'react';
 import rules from '../../data/ca_2027_rules.json';
-
-const AGENCIES = [
-  { name: 'DIR', host: 'dir.ca.gov' },
-  { name: 'DHCS', host: 'dhcs.ca.gov' },
-  { name: 'LAO', host: 'lao.ca.gov' },
-];
-
-/** Every URL in the rules file, so the list cannot drift from the data. */
-function collectUrls(node: unknown, found = new Set<string>()): Set<string> {
-  if (typeof node === 'string' && node.startsWith('https://')) found.add(node);
-  else if (typeof node === 'object' && node !== null) Object.values(node).forEach((v) => collectUrls(v, found));
-  return found;
-}
+import { AGENCIES, agencyUrls } from './sourceUrls';
 
 export default function Sources() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const urls = [...collectUrls(rules)];
   return (
     <>
       <button type="button" onClick={() => dialog.current?.showModal()} className="underline underline-offset-2 hover:text-slate-900">
@@ -42,9 +29,7 @@ export default function Sources() {
             <section key={name} className="mb-4">
               <h3 className="text-sm font-semibold">{name}</h3>
               <ul className="mt-1 space-y-1 text-xs">
-                {urls
-                  .filter((url) => new URL(url).hostname.replace(/^www\./, '') === host)
-                  .map((url) => (
+                {agencyUrls(host).map((url) => (
                     <li key={url}>
                       <a href={url} target="_blank" rel="noreferrer" className="break-all text-blue-800 underline">
                         {url}

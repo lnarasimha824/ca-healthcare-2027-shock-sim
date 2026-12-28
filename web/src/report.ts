@@ -37,7 +37,7 @@ export function breakdownLines(r: SimulationResult): Line[] {
 
 const yesNo = (value: boolean): string => (value ? 'yes' : 'no');
 
-function inputRows(input: FacilityInput): [string, string | number][] {
+export function inputRows(input: FacilityInput): [string, string | number][] {
   return [
     ['SB 525 tier', input.sb525_tier],
     ['Annual operating revenue (USD)', input.annual_operating_revenue_usd],

@@ -7,5 +7,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The model and rules live one level up, shared with the CLI.
   server: { fs: { allow: ['..'] } },
-  build: { chunkSizeWarningLimit: 800 },
+  // The Excel library is a large chunk that loads only when a workbook is downloaded.
+  build: { chunkSizeWarningLimit: 1000 },
 });

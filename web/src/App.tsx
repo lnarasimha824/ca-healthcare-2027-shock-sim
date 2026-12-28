@@ -63,13 +63,14 @@ export default function App() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <ExportButton onClick={() => download(`ca-2027-shock-${slug}.csv`, `\uFEFF${toCsv(input, result)}`, 'text/csv')}>
             Download CSV
           </ExportButton>
           <ExportButton onClick={() => download(`ca-2027-cfo-brief-${slug}.md`, toMarkdown(input, result), 'text/markdown')}>
             Download Markdown CFO Brief
           </ExportButton>
+          <ExcelButton input={input} result={result} filename={`ca-2027-shock-${slug}.xlsx`} />
         </div>
       </div>
       <p className="mt-2 text-xs text-slate-500">
@@ -123,11 +124,35 @@ export default function App() {
   );
 }
 
-function ExportButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+function ExportButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="rounded border border-slate-900 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-900 hover:text-white">
+    <button type="button" onClick={onClick} disabled={disabled} className="disabled:opacity-50 rounded border border-slate-900 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-900 hover:text-white">
       {children}
     </button>
+  );
+}
+
+function ExcelButton({ input, result, filename }: { input: FacilityInput; result: SimulationResult; filename: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const run = async () => {
+    setState('busy');
+    try {
+      // Loaded on demand: the spreadsheet library is larger than the rest of the app.
+      const { downloadWorkbook } = await import('./exportWorkbook');
+      await downloadWorkbook(input, result, filename);
+      setState('idle');
+    } catch (error) {
+      console.error(error);
+      setState('failed');
+    }
+  };
+  return (
+    <>
+      <ExportButton disabled={state === 'busy'} onClick={run}>
+        Download Excel Workbook (.xlsx)
+      </ExportButton>
+      {state === 'failed' && <span role="alert" className="self-center text-xs text-red-700">Excel export failed. Reload and try again.</span>}
+    </>
   );
 }
 
