@@ -414,15 +414,23 @@ function revenueErosion(input, t) {
   const fraction = DEFAULTS.six_month_renewal_2027_month_fraction;
   if (fraction.numerator > MONTHS_PER_YEAR * HALF) throw new Error("Six-month renewal fraction must fit in H2");
   const renewalLost = magiRev * (1 - workNet * workAnnualization) * renewalNet * (fraction.numerator / fraction.denominator);
-  const uncompensatedShare = pct(t.uninsured_utilization_leakage_pct) * (1 - pct(t.self_pay_collection_rate_pct));
+  const leakage = pct(t.uninsured_utilization_leakage_pct);
+  const uncompensatedShare = leakage * (1 - pct(t.self_pay_collection_rate_pct));
+  const foregoneShare = 1 - leakage;
+  const lost = {
+    H1: magiRev * workNet * exposure.H1,
+    H2: magiRev * workNet * exposure.H2 + renewalLost
+  };
   return {
     H1: {
       retro: retroBadDebt * HALF,
-      churn: magiRev * workNet * exposure.H1 * uncompensatedShare
+      uncompensated: lost.H1 * uncompensatedShare,
+      foregone: lost.H1 * foregoneShare
     },
     H2: {
       retro: retroBadDebt * HALF,
-      churn: (magiRev * workNet * exposure.H2 + renewalLost) * uncompensatedShare
+      uncompensated: lost.H2 * uncompensatedShare,
+      foregone: lost.H2 * foregoneShare
     }
   };
 }
@@ -495,7 +503,7 @@ function simulateFacilityShock(input, toggles = {}) {
   const breakdown = (half) => {
     const wages = wageCosts(input, floors[half], jumps[half], t.compression_band_usd);
     const labor = wages.direct + wages.compression + exemptByHalf[half];
-    const revenue = erosion[half].retro + erosion[half].churn;
+    const revenue = erosion[half].retro + erosion[half].uncompensated + erosion[half].foregone;
     return {
       half,
       sb525_floor_usd: floors[half],
@@ -505,7 +513,8 @@ function simulateFacilityShock(input, toggles = {}) {
       exempt_cost_usd: exemptByHalf[half],
       labor_shock_usd: labor,
       retroactive_bad_debt_usd: erosion[half].retro,
-      churn_uncompensated_care_usd: erosion[half].churn,
+      churn_uncompensated_care_usd: erosion[half].uncompensated,
+      churn_foregone_revenue_usd: erosion[half].foregone,
       revenue_erosion_usd: revenue,
       ebitda_hit_usd: labor + revenue
     };
@@ -529,6 +538,7 @@ function simulateFacilityShock(input, toggles = {}) {
     total_revenue_erosion_usd: year((h) => h.revenue_erosion_usd),
     retroactive_bad_debt_usd: year((h) => h.retroactive_bad_debt_usd),
     churn_uncompensated_care_usd: year((h) => h.churn_uncompensated_care_usd),
+    churn_foregone_revenue_usd: year((h) => h.churn_foregone_revenue_usd),
     combined_ebitda_hit_usd: hit,
     baseline_margin_pct: marginPct,
     post_shock_margin_pct: marginPct - hit / revenueUsd * 100,
@@ -635,6 +645,7 @@ function toMarkdown(r) {
     row("Exempt salary cliff", r.h1.exempt_cost_usd, r.h2.exempt_cost_usd),
     row("Retroactive coverage bad debt", r.h1.retroactive_bad_debt_usd, r.h2.retroactive_bad_debt_usd),
     row("Churn uncompensated care", r.h1.churn_uncompensated_care_usd, r.h2.churn_uncompensated_care_usd),
+    row("Churn foregone revenue", r.h1.churn_foregone_revenue_usd, r.h2.churn_foregone_revenue_usd),
     row("**EBITDA hit**", r.h1.ebitda_hit_usd, r.h2.ebitda_hit_usd),
     "",
     "## Exempt salary cliff",

@@ -97,7 +97,11 @@ describe('formula detail', () => {
     const result = run('ca_fqhc_clinic');
     expect(result.retroactive_bad_debt_usd).toBeCloseTo(retro, 2);
     expect(result.churn_uncompensated_care_usd).toBeCloseTo((work + renewal) * 0.75 * 0.88, 2);
+    expect(result.churn_foregone_revenue_usd).toBeCloseTo((work + renewal) * 0.25, 2);
+    // Together: all lost revenue, net of self-pay collections.
+    expect(result.total_revenue_erosion_usd).toBeCloseTo(retro + (work + renewal) * 0.91, 2);
     expect(result.h1.churn_uncompensated_care_usd).toBe(0);
+    expect(result.h1.churn_foregone_revenue_usd).toBe(0);
   });
 
   it('applies the cash test strictly and the current ratio inclusively', () => {

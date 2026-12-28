@@ -60,6 +60,7 @@ export interface HalfYearBreakdown {
   labor_shock_usd: number;
   retroactive_bad_debt_usd: number;
   churn_uncompensated_care_usd: number;
+  churn_foregone_revenue_usd: number;
   revenue_erosion_usd: number;
   ebitda_hit_usd: number;
 }
@@ -90,6 +91,7 @@ export interface SimulationResult {
   total_revenue_erosion_usd: number;
   retroactive_bad_debt_usd: number;
   churn_uncompensated_care_usd: number;
+  churn_foregone_revenue_usd: number;
   combined_ebitda_hit_usd: number;
   baseline_margin_pct: number;
   post_shock_margin_pct: number;
@@ -321,18 +323,26 @@ function revenueErosion(input: FacilityInput, t: PolicyToggles) {
   const renewalLost =
     magiRev * (1 - workNet * workAnnualization) * renewalNet * (fraction.numerator / fraction.denominator);
 
-  // Disenrolled patients who still present are uncompensated, less self-pay collections.
-  const uncompensatedShare =
-    pct(t.uninsured_utilization_leakage_pct) * (1 - pct(t.self_pay_collection_rate_pct));
+  // All Medi-Cal revenue from disenrolled patients is lost, offset only by self-pay collections.
+  // It splits into care still delivered but unpaid, and volume that never comes back.
+  const leakage = pct(t.uninsured_utilization_leakage_pct);
+  const uncompensatedShare = leakage * (1 - pct(t.self_pay_collection_rate_pct));
+  const foregoneShare = 1 - leakage;
+  const lost = {
+    H1: magiRev * workNet * exposure.H1,
+    H2: magiRev * workNet * exposure.H2 + renewalLost,
+  };
 
   return {
     H1: {
       retro: retroBadDebt * HALF,
-      churn: magiRev * workNet * exposure.H1 * uncompensatedShare,
+      uncompensated: lost.H1 * uncompensatedShare,
+      foregone: lost.H1 * foregoneShare,
     },
     H2: {
       retro: retroBadDebt * HALF,
-      churn: (magiRev * workNet * exposure.H2 + renewalLost) * uncompensatedShare,
+      uncompensated: lost.H2 * uncompensatedShare,
+      foregone: lost.H2 * foregoneShare,
     },
   };
 }
@@ -416,7 +426,7 @@ export function simulateFacilityShock(
   const breakdown = (half: HalfKey): HalfYearBreakdown => {
     const wages = wageCosts(input, floors[half], jumps[half], t.compression_band_usd);
     const labor = wages.direct + wages.compression + exemptByHalf[half];
-    const revenue = erosion[half].retro + erosion[half].churn;
+    const revenue = erosion[half].retro + erosion[half].uncompensated + erosion[half].foregone;
     return {
       half,
       sb525_floor_usd: floors[half],
@@ -426,7 +436,8 @@ export function simulateFacilityShock(
       exempt_cost_usd: exemptByHalf[half],
       labor_shock_usd: labor,
       retroactive_bad_debt_usd: erosion[half].retro,
-      churn_uncompensated_care_usd: erosion[half].churn,
+      churn_uncompensated_care_usd: erosion[half].uncompensated,
+      churn_foregone_revenue_usd: erosion[half].foregone,
       revenue_erosion_usd: revenue,
       ebitda_hit_usd: labor + revenue,
     };
@@ -452,6 +463,7 @@ export function simulateFacilityShock(
     total_revenue_erosion_usd: year((h) => h.revenue_erosion_usd),
     retroactive_bad_debt_usd: year((h) => h.retroactive_bad_debt_usd),
     churn_uncompensated_care_usd: year((h) => h.churn_uncompensated_care_usd),
+    churn_foregone_revenue_usd: year((h) => h.churn_foregone_revenue_usd),
     combined_ebitda_hit_usd: hit,
     baseline_margin_pct: marginPct,
     post_shock_margin_pct: marginPct - (hit / revenueUsd) * 100,

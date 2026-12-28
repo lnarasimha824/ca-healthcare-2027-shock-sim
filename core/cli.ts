@@ -115,6 +115,7 @@ function toMarkdown(r: SimulationResult): string {
     row('Exempt salary cliff', r.h1.exempt_cost_usd, r.h2.exempt_cost_usd),
     row('Retroactive coverage bad debt', r.h1.retroactive_bad_debt_usd, r.h2.retroactive_bad_debt_usd),
     row('Churn uncompensated care', r.h1.churn_uncompensated_care_usd, r.h2.churn_uncompensated_care_usd),
+    row('Churn foregone revenue', r.h1.churn_foregone_revenue_usd, r.h2.churn_foregone_revenue_usd),
     row('**EBITDA hit**', r.h1.ebitda_hit_usd, r.h2.ebitda_hit_usd),
     '',
     '## Exempt salary cliff',
